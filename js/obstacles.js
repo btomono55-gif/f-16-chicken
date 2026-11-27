@@ -16,13 +16,20 @@
     var minY = cfg.gap / 2 + 105;
     var maxY = groundY - cfg.gap / 2 - 90;
     if (maxY < minY) maxY = minY;
+    var gapY = minY + Math.random() * (maxY - minY);
+    var hasChicken = Math.random() < 0.32;
     list.push({
       x: Renderer.W + 24,
       w: 56,
       gap: cfg.gap,
-      gapY: minY + Math.random() * (maxY - minY),
+      gapY: gapY,
       passed: false,
-      wobble: Math.random() * Math.PI * 2
+      wobble: Math.random() * Math.PI * 2,
+      chicken: hasChicken ? {
+        taken: false,
+        offsetY: (Math.random() * 2 - 1) * Math.max(0, cfg.gap / 2 - 26),
+        phase: Math.random() * Math.PI * 2
+      } : null
     });
   }
 
@@ -57,16 +64,42 @@
     return null;
   }
 
-  function draw(ctx, theme) {
-    for (var i = 0; i < list.length; i++) Renderer.drawObstacle(ctx, list[i], theme);
+  function collectChicken(box, time) {
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (!o.chicken || o.chicken.taken) continue;
+      var cx = o.x + o.w / 2;
+      var cy = o.gapY + o.chicken.offsetY + Math.sin(time * 4 + o.chicken.phase) * 3;
+      var nx = Math.max(box.x, Math.min(cx, box.x + box.w));
+      var ny = Math.max(box.y, Math.min(cy, box.y + box.h));
+      var dx = cx - nx;
+      var dy = cy - ny;
+      if (dx * dx + dy * dy <= 18 * 18) {
+        o.chicken.taken = true;
+        return { x: cx, y: cy };
+      }
+    }
+    return null;
+  }
+
+  function draw(ctx, theme, time) {
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      Renderer.drawObstacle(ctx, o, theme);
+      if (o.chicken && !o.chicken.taken) {
+        Renderer.drawChickenBadge(ctx, o.x + o.w / 2, o.gapY + o.chicken.offsetY + Math.sin(time * 4 + o.chicken.phase) * 3, time + o.chicken.phase);
+      }
+    }
   }
 
   window.Obstacles = {
     reset: reset,
     update: update,
     collide: collide,
+    collectChicken: collectChicken,
     draw: draw,
     getScroll: function () { return scroll; },
-    count: function () { return list.length; }
+    count: function () { return list.length; },
+    list: function () { return list; }
   };
 })();

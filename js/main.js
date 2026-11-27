@@ -26,6 +26,7 @@
   var restartCooldown = 0;
   var banner = { text: '', sub: '', t: 0 };
   var particles = [];
+  var floaters = [];
 
   function loadHigh() {
     try { return parseInt(localStorage.getItem(HIGH_KEY) || '0', 10) || 0; }
@@ -63,6 +64,7 @@
     Obstacles.reset();
     Missiles.reset(6.5);
     particles.length = 0;
+    floaters.length = 0;
     shake = 0;
     flapQueued = true;
     banner = { text: 'LEVEL 1', sub: cfg.theme.name, t: 1.8 };
@@ -106,6 +108,19 @@
     }
   }
 
+  function tryCollectChicken() {
+    if (state !== 'PLAYING') return null;
+    var chicken = Obstacles.collectChicken(Player.box(player), time);
+    if (!chicken) return null;
+    var label = '+1 LIFE';
+    if (lives < 5) lives++;
+    else label = 'MAX LIVES';
+    explode(chicken.x, chicken.y, 12, ['#fff2a8', '#ffffff', '#f7c948']);
+    AudioFX.pickup();
+    floaters.push({ text: label, x: chicken.x, y: chicken.y - 12, life: 1.1, maxLife: 1.1 });
+    return label;
+  }
+
   function updateParticles(dt) {
     for (var i = particles.length - 1; i >= 0; i--) {
       var p = particles[i];
@@ -114,6 +129,12 @@
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.life <= 0 || p.y > groundY) particles.splice(i, 1);
+    }
+    for (var j = floaters.length - 1; j >= 0; j--) {
+      var f = floaters[j];
+      f.life -= dt;
+      f.y -= 42 * dt;
+      if (f.life <= 0) floaters.splice(j, 1);
     }
   }
 
@@ -168,6 +189,8 @@
 
     Missiles.update(dt, cfg, player, groundY);
 
+    tryCollectChicken();
+
     if (state === 'PLAYING' && player.invuln <= 0) {
       var hitBox = Player.box(player);
       var obstacle = Obstacles.collide(hitBox);
@@ -203,14 +226,15 @@
     ctx.fillRect(0, 52, W, 2);
 
     text('LIVES', 16, 18, 13, '#aab6c0');
-    for (var i = 0; i < 3; i++) {
-      var iconX = 20 + i * 26;
+    var slots = Math.max(3, lives);
+    for (var i = 0; i < slots; i++) {
+      var iconX = 16 + i * 20;
       ctx.fillStyle = i < lives ? '#e8f0f5' : '#39424a';
-      ctx.fillRect(iconX, 30, 17, 4);
-      ctx.fillRect(iconX + 5, 26, 10, 12);
-      ctx.fillRect(iconX + 8, 24, 5, 16);
+      ctx.fillRect(iconX, 30, 13, 3);
+      ctx.fillRect(iconX + 4, 27, 8, 10);
+      ctx.fillRect(iconX + 6, 25, 4, 13);
       ctx.fillStyle = i < lives ? '#d94b45' : '#39424a';
-      ctx.fillRect(iconX + 2, 34, 5, 3);
+      ctx.fillRect(iconX + 2, 33, 4, 3);
     }
 
     text('LEVEL ' + level, W / 2, 27, 20, '#ffffff', 'center');
@@ -249,6 +273,7 @@
     text('TAP / SPACE TO CLIMB', W / 2, 412, 16, '#ffffff', 'center');
     text('DODGE MISSILES & SAM SITES', W / 2, 446, 13, '#aab6c0', 'center');
     text('EVERY 5 LEVELS: NEW SECTOR', W / 2, 476, 13, '#aab6c0', 'center');
+    text('CHICKEN PIN = +1 LIFE', W / 2, 502, 13, '#f7d774', 'center');
 
     if (Math.floor(time * 2) % 2 === 0) {
       text('> PRESS SPACE / TAP TO START <', W / 2, 610, 18, '#ffffff', 'center');
@@ -280,7 +305,7 @@
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
     Renderer.drawBackground(ctx, cfg.themeIndex, cfg.theme, Obstacles.getScroll(), time);
-    Obstacles.draw(ctx, cfg.theme);
+    Obstacles.draw(ctx, cfg.theme, time);
     Missiles.draw(ctx, time);
 
     for (var i = 0; i < particles.length; i++) Renderer.drawParticle(ctx, particles[i]);
@@ -291,6 +316,11 @@
     ctx.restore();
 
     drawHUD();
+    for (var fi = 0; fi < floaters.length; fi++) {
+      ctx.globalAlpha = Math.min(1, floaters[fi].life / floaters[fi].maxLife * 1.8);
+      text(floaters[fi].text, floaters[fi].x, floaters[fi].y, 17, '#fff2a8', 'center');
+      ctx.globalAlpha = 1;
+    }
     if (state === 'PLAYING' && banner.t > 0) drawBanner();
     if (state === 'MENU') drawMenu();
     if (state === 'GAMEOVER') drawGameOver();
@@ -346,7 +376,18 @@
         passedInLevel -= cfg.obstaclesPerLevel;
         levelUp();
       }
-    }
+    },
+    spawnChickenOnPlane: function () {
+      var list = Obstacles.list();
+      if (!list.length) Obstacles.update(2, cfg, -100, groundY);
+      var o = list[0];
+      o.chicken = { taken: false, offsetY: 0, phase: 0 };
+      o.x = player.x - o.w / 2;
+      o.gapY = player.y;
+      o.gap = Math.max(o.gap, 80);
+      return true;
+    },
+    grabChicken: tryCollectChicken
   };
 
   requestAnimationFrame(frame);

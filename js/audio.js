@@ -79,6 +79,11 @@
       tone(554, 554, 0.1, 'square', 0.2, 0.1);
       tone(659, 659, 0.16, 'square', 0.22, 0.2);
     },
+    pickup: function () {
+      tone(660, 660, 0.08, 'square', 0.2, 0);
+      tone(880, 880, 0.08, 'square', 0.2, 0.07);
+      tone(1174, 1174, 0.16, 'triangle', 0.22, 0.14);
+    },
     over: function () {
       tone(330, 220, 0.25, 'triangle', 0.3, 0);
       tone(240, 150, 0.3, 'triangle', 0.3, 0.2);

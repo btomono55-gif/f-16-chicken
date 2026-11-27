@@ -158,13 +158,24 @@
     // tail fin
     block(ctx, -24, -21, 9, 17, '#b9c2c9', '#e4eaee', '#6b757d');
     rect(ctx, -22, -17, 5, 5, '#d94b45');
-    // wings (stepped for pixel look)
-    block(ctx, -2, -23, 16, 7, '#8e9aa4', '#cfd7dd', '#525c65');
-    block(ctx, -7, -16, 22, 8, '#9aa6b0', '#d7dfe5', '#59636c');
-    block(ctx, -9, -8, 26, 6, '#aab5be', '#e0e7ec', '#65707a');
-    block(ctx, -2, 16, 16, 7, '#8e9aa4', '#cfd7dd', '#525c65');
-    block(ctx, -7, 8, 22, 8, '#9aa6b0', '#d7dfe5', '#59636c');
-    block(ctx, -9, 2, 26, 6, '#aab5be', '#e0e7ec', '#65707a');
+    // chicken wings: layered blocky feathers with golden tips
+    block(ctx, -6, -11, 18, 11, '#f0ede1', '#ffffff', '#c6c0ae');
+    block(ctx, -11, -19, 9, 10, '#e8e5d7', '#ffffff', '#beb8a5');
+    block(ctx, -4, -25, 11, 16, '#f6f4ea', '#ffffff', '#cfc9b6');
+    block(ctx, 5, -21, 10, 13, '#ece9dc', '#ffffff', '#c2bcaa');
+    rect(ctx, -11, -19, 9, 3, '#f7d774');
+    rect(ctx, -4, -25, 11, 4, '#f7d774');
+    rect(ctx, 5, -21, 10, 3, '#f7d774');
+    rect(ctx, -2, -20, 3, 11, '#d6d0bd');
+
+    block(ctx, -6, 0, 18, 11, '#f0ede1', '#ffffff', '#c6c0ae');
+    block(ctx, -11, 9, 9, 10, '#e8e5d7', '#ffffff', '#beb8a5');
+    block(ctx, -4, 9, 11, 16, '#f6f4ea', '#ffffff', '#cfc9b6');
+    block(ctx, 5, 8, 10, 13, '#ece9dc', '#ffffff', '#c2bcaa');
+    rect(ctx, -11, 16, 9, 3, '#f7d774');
+    rect(ctx, -4, 22, 11, 3, '#f7d774');
+    rect(ctx, 5, 18, 10, 3, '#f7d774');
+    rect(ctx, -2, 9, 3, 11, '#d6d0bd');
     // fuselage
     block(ctx, -28, -7, 50, 14, '#c2ccd3', '#eef3f6', '#77828b');
     rect(ctx, -26, -3, 44, 3, '#ffffff');
@@ -286,6 +297,36 @@
     ctx.restore();
   }
 
+  function drawChickenBadge(ctx, x, y, time) {
+    var bob = Math.sin(time * 4) * 3;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y + bob));
+    ctx.globalAlpha = 0.22 + 0.12 * Math.sin(time * 6);
+    rect(ctx, -18, -18, 36, 36, '#fff2a8');
+    ctx.globalAlpha = 1;
+    // pin backing
+    rect(ctx, -14, -12, 28, 24, '#899198');
+    // body and head
+    block(ctx, -12, -10, 24, 20, '#fffdf4', '#ffffff', '#d3cdbb');
+    block(ctx, -8, -15, 16, 8, '#fffdf4', '#ffffff', '#d3cdbb');
+    // red comb
+    rect(ctx, -6, -19, 4, 6, '#d94b45');
+    rect(ctx, -1, -21, 4, 8, '#d94b45');
+    rect(ctx, 4, -19, 4, 6, '#d94b45');
+    // beak and eye
+    rect(ctx, 8, -13, 7, 4, '#f7c948');
+    rect(ctx, 10, -9, 4, 3, '#e0a92f');
+    rect(ctx, 3, -12, 3, 3, '#20252a');
+    // wing, tail and feet
+    rect(ctx, -8, -2, 9, 8, '#eee9d8');
+    rect(ctx, -6, 6, 6, 3, '#d3cdbb');
+    rect(ctx, -16, -6, 4, 11, '#f0ede1');
+    rect(ctx, -18, -3, 4, 6, '#e0dac7');
+    rect(ctx, -3, 10, 3, 5, '#f7c948');
+    rect(ctx, 3, 10, 3, 5, '#f7c948');
+    ctx.restore();
+  }
+
   function drawParticle(ctx, p) {
     ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
     rect(ctx, p.x, p.y, p.size, p.size, p.color);
@@ -303,6 +344,7 @@
     drawObstacle: drawObstacle,
     drawPlane: drawPlane,
     drawHoming: drawHoming,
+    drawChickenBadge: drawChickenBadge,
     drawParticle: drawParticle
   };
 })();
